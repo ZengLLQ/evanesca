@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-matrix:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ['3.11', '3.12']
+
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Bytecode compilation check
+        run: python -m compileall -q src tests examples
+
+      - name: Lint with flake8
+        run: flake8 --max-line-length=110 --extend-ignore=E203,W503 src tests examples
+
+      - name: Static type check with mypy
+        run: mypy src
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Smoke test all CLI subcommands
+        run: |
+          python -m evanesca.cli optics --points 120
+          python -m evanesca.cli microfluidics --nx 18 --ny 14 --t-end 15.0
+          python -m evanesca.cli fit --mechanism two_state --seed 7
+          python -m evanesca.cli itc --mode single_site --seed 7
+          python -m evanesca.cli dsf --mode brandts_lin --seed 7
+          python -m evanesca.cli pkpd --seed 7
+          python -m evanesca.cli design --assay spr --seed 7
+          python -m evanesca.cli campaign --seed 7
+          python -m evanesca.cli benchmark
+
+      - name: Execute all standalone examples
+        run: |
+          python examples/01_spr_optics_and_mtl.py
+          python examples/02_global_kinetics_and_identifiability.py
+          python examples/03_itc_dsf_thermodynamics.py
+          python examples/04_residence_time_campaign.py
