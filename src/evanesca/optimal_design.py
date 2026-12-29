@@ -89,9 +89,8 @@ def _spr_fim_metrics(
     fim = (jac.T @ jac) / max(sigma_ru**2, EPS_SAFE)
     eigvals = np.linalg.eigvalsh(fim)
     min_eig = float(max(eigvals[0], 1e-18))
-    sign, logdet = np.linalg.slogdet(fim)
-    if sign <= 0:
-        logdet = -100.0
+    sign, logdet_raw = np.linalg.slogdet(fim)
+    logdet = float(logdet_raw) if sign > 0 else -100.0
     cov = np.linalg.pinv(fim, rcond=1e-14)
     se_log = np.sqrt(np.maximum(np.diag(cov), 0.0))
     names = ("ka", "kd", "r_max")
@@ -165,7 +164,7 @@ def optimize_spr_design(
         order = rng.permutation(n_cycles)
         for idx in order:
             cur_best = best_m.log_det_fim
-            cur_val = best_concs[idx]
+            cur_val = float(best_concs[idx])
             for cand in grid_c:
                 trial = best_concs.copy()
                 trial[idx] = float(cand)

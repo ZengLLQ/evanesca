@@ -132,7 +132,7 @@ def fit_eyring_branch(
     if include_dcp and len(t) >= 4:
         def _res(theta: np.ndarray) -> np.ndarray:
             pred_k = eyring_rate(t, float(theta[0]), float(theta[1]), float(theta[2]), t_ref_k)
-            return np.log(pred_k) - np.log(k)
+            return np.asarray(np.log(pred_k) - np.log(k), dtype=np.float64)
 
         sol = least_squares(
             _res,

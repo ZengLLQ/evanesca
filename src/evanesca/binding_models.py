@@ -803,5 +803,5 @@ def estimate_cfca_active_concentration(
     )
     c_ref = float(10.0 ** opt.x)
     pred_final = (kts * ka_rmax * c_ref / dils) / (kts + ka_rmax)
-    rel_res = float(np.linalg.norm(pred_final - slopes) / max(np.linalg.norm(slopes), EPS_SAFE))
+    rel_res = float(np.linalg.norm(pred_final - slopes)) / max(float(np.linalg.norm(slopes)), EPS_SAFE)
     return c_ref, float(ka_rmax), rel_res

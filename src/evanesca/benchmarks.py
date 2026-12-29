@@ -67,7 +67,7 @@ def _jacobian_fd_check() -> float:
             fp = binding_rhs_and_jac(mech, params, conc, sp)[0]
             fm = binding_rhs_and_jac(mech, params, conc, sm)[0]
             jac_fd[:, j] = (fp - fm) / (2.0 * h)
-        rel = float(np.linalg.norm(jac_ana - jac_fd) / max(np.linalg.norm(jac_fd), 1e-12))
+        rel = float(np.linalg.norm(jac_ana - jac_fd)) / max(float(np.linalg.norm(jac_fd)), 1e-12)
         worst = max(worst, rel)
     return worst
 
@@ -181,10 +181,10 @@ def run_all_benchmarks() -> list[BenchmarkItem]:
     p_comp = ITCProtocol(n_injections=20, cell_conc_m=1e-5, syringe_conc_m=1e-4, inj_volume_l=2e-6)
     iso_c = simulate_itc_competitive(p_comp, 1e-3, 1e-5, -18000.0, 1e-11, -48000.0)
     kd_c, _, _ = fit_itc_competitive(p_comp, 1e-3, 1e-5, -18000.0, iso_c.heat_per_mol_j)
-    comp_log_err = abs(np.log10(kd_c) - np.log10(1e-11))
+    comp_log_err = float(abs(np.log10(kd_c) - np.log10(1e-11)))
     items.append(
         BenchmarkItem(
-            "10_itc_displacement_10pM", "log10_kd_err", float(comp_log_err), "< 0.10", comp_log_err < 0.10
+            "10_itc_displacement_10pM", "log10_kd_err", comp_log_err, "< 0.10", comp_log_err < 0.10
         )
     )
 
